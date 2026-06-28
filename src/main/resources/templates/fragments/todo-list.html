@@ -1,0 +1,84 @@
+<div id="todo-list-container" th:fragment="list(todos)">
+    <ul th:unless="${#lists.isEmpty(todos)}" class="divide-y divide-gray-100" role="list">
+        <li th:each="todo : ${todos}" class="todo-item"
+            th:attr="aria-label='Task: ' + ${todo.title}">
+
+            <button th:attr="hx-post=|/html/toggle/${todo.id}|"
+                    hx-target="#todo-list-container" hx-swap="outerHTML"
+                    th:classappend="${todo.completed} ? 'toggle-done' : 'toggle-pending'"
+                    class="toggle-btn mt-0.5"
+                    th:aria-label="|${todo.completed} ? 'Mark as pending' : 'Mark as completed'|">
+                <svg th:if="${todo.completed}" class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </button>
+
+            <div class="flex-1 min-w-0">
+                <div th:if="${!#strings.isEmpty(todo.description)}"
+                     onclick="toggleTodoDescription(this)"
+                     class="flex items-center gap-1.5 cursor-pointer select-none group">
+                    <span th:text="${todo.title}"
+                          th:classappend="${todo.completed} ? 'todo-title-done' : 'todo-title-pending'"
+                          class="todo-title">
+                    </span>
+                    <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </div>
+                <span th:unless="${!#strings.isEmpty(todo.description)}"
+                      th:text="${todo.title}"
+                      th:classappend="${todo.completed} ? 'todo-title-done' : 'todo-title-pending'"
+                      class="todo-title block">
+                </span>
+                <div th:if="${!#strings.isEmpty(todo.description)}"
+                     class="todo-desc markdown-body"
+                     th:utext="${todo.renderedDescription}">
+                </div>
+            </div>
+
+            <span th:if="${todo.completed}"
+                  class="badge-sm badge-done mt-0.5 shrink-0">
+                Completed
+            </span>
+            <span th:unless="${todo.completed}"
+                  class="badge-sm badge-pending mt-0.5 shrink-0">
+                Pending
+            </span>
+
+            <button th:attr="hx-post=|/html/delete/${todo.id}|, aria-label='Remove task: ' + ${todo.title}"
+                    hx-target="#todo-list-container" hx-swap="outerHTML"
+                    class="btn btn-danger mt-0.5 shrink-0">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+            </button>
+        </li>
+    </ul>
+
+    <div th:if="${#lists.isEmpty(todos)}" class="empty-state">
+        <svg class="h-12 w-12 text-gray-300 mb-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+        <p class="text-sm font-medium text-gray-500">No tasks yet</p>
+        <p class="text-xs text-gray-400 mt-1">Create your first task above.</p>
+    </div>
+</div>
+
+<th:block th:fragment="listWithStats(todos, stats)">
+    <div th:replace="~{fragments/todo-list :: list(${todos})}"></div>
+
+    <th:block th:replace="~{fragments/stats :: statsPanel(${stats}, 'innerHTML')}"></th:block>
+</th:block>
+
+<th:block th:fragment="descriptionPreview(draft, rendered)">
+    <label for="task-description" class="sr-only">Task description</label>
+    <textarea id="task-description" name="description" rows="4"
+              placeholder="Description in **Markdown**..."
+              class="hidden input textarea"
+              th:text="${draft}"></textarea>
+    <div class="markdown-body markdown-preview"
+         th:utext="${rendered}">
+    </div>
+</th:block>

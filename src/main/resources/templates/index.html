@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow — Task Management</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.10/dist/htmx.min.js"
+            integrity="sha384-H5SrcfygHmAuTDZphMHqBJLc3FhssKjG7w/CeCpFReSfwBWDTKpkzPP8c+cLsK+V"
+            crossorigin="anonymous"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde@2.18.0/dist/easymde.min.css"
+          integrity="sha384-uqD/OYCNfagd1EgXMgl5QedTD5K+B3e9b8GYo/41t7+Serf7CBxvl+tU1gHd+qd1"
+          crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/easymde.css">
+    <script src="https://cdn.jsdelivr.net/npm/easymde@2.18.0/dist/easymde.min.js"
+            integrity="sha384-KtB38COewxfrhJxoN2d+olxJAeT08LF8cVZ6DQ8Poqu89zIptqO6zAXoIxpGNWYE"
+            crossorigin="anonymous"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="h-full">
+    <div class="min-h-full flex flex-col">
+        <header class="bg-white border-b border-gray-200 shadow-sm">
+            <div class="container-main py-4">
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm">
+                            <i data-lucide="check-circle-2" class="icon-lg"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h1 class="text-xl font-bold text-gray-900 truncate">TaskFlow</h1>
+                            <p class="text-sm text-gray-500 truncate">Task Management</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <th:block th:replace="~{fragments/stats :: statsPanel(${stats}, null)}"></th:block>
+                        <button id="theme-toggle" onclick="toggleTheme()"
+                                class="theme-toggle" aria-label="Toggle theme">
+                            <i data-lucide="sun" class="theme-sun icon-md"></i>
+                            <i data-lucide="moon" class="theme-moon icon-md"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="container-main py-6 sm:py-8">
+            <div class="space-y-6">
+                <section aria-label="Add new task">
+                    <div class="card card-body">
+                        <h2 class="card-title mb-3">New task</h2>
+                        <form hx-post="/html/create" hx-target="#todo-list-container" hx-swap="outerHTML"
+                              class="flex flex-col gap-3">
+                            <div class="flex flex-col gap-3 sm:flex-row">
+                                <label for="task-title" class="sr-only">Task title</label>
+                                <input id="task-title" type="text" name="title" placeholder="Enter the task title..."
+                                       required autocomplete="off"
+                                       class="input sm:flex-1" />
+                                <button type="submit" class="btn btn-primary sm:w-auto">
+                                    <i data-lucide="plus" class="icon-md"></i>
+                                    Add
+                                </button>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-1 border-b border-gray-200 pb-1">
+                                    <button type="button" id="btn-edit" onclick="showEditor()"
+                                            class="tab tab-active">
+                                        Edit
+                                    </button>
+                                    <button type="button" id="btn-preview" onclick="showPreview()"
+                                            class="tab tab-inactive">
+                                        Preview
+                                    </button>
+                                </div>
+                                <div id="description-area">
+                                    <label for="task-description" class="sr-only">Task description</label>
+                                    <textarea id="task-description" name="description" rows="4"
+                                              placeholder="Description in **Markdown**..."
+                                              class="input textarea"></textarea>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <section aria-label="Task list">
+                    <div class="card overflow-hidden">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                Tasks
+                                <span th:if="${stats != null}" class="ml-1 text-gray-400">(<span th:text="${stats.total}">0</span>)</span>
+                            </h2>
+                        </div>
+                        <div id="todo-list-container" th:replace="~{fragments/todo-list :: list(${todos})}"
+                             class="divide-y divide-gray-100">
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="border-t border-gray-200 bg-white mt-auto">
+            <div class="container-main py-4 text-center text-xs text-gray-400">
+                TaskFlow &mdash; Task Management
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        var easyMDE = null;
+        var maxDescHeight = 0;
+
+        function pinDescHeight() {
+            var area = document.getElementById('description-area');
+            if (!area) return;
+            maxDescHeight = Math.max(maxDescHeight, area.offsetHeight);
+            area.style.minHeight = maxDescHeight + 'px';
+        }
+
+        function getPreferredTheme() {
+            var stored = localStorage.getItem('theme');
+            if (stored) return stored;
+            return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+
+        function setTheme(theme) {
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+            localStorage.setItem('theme', theme);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function toggleTheme() {
+            var next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+            setTheme(next);
+        }
+
+        function initEditor() {
+            var ta = document.getElementById('task-description');
+            if (!ta || easyMDE) return;
+            if (typeof EasyMDE === 'undefined') return;
+            // Editor must be visible for CodeMirror to measure correctly
+            ta.classList.remove('hidden');
+            try {
+                easyMDE = new EasyMDE({
+                    element: ta,
+                    toolbar: false,
+                    status: false,
+                    spellChecker: false,
+                    forceSync: true,
+                    minHeight: "100px"
+                });
+            } catch (e) {
+                console.warn('EasyMDE init failed:', e);
+                return;
+            }
+            var cm = document.querySelector('.EasyMDEContainer .CodeMirror');
+            if (cm) cm.setAttribute('aria-label', 'Task description');
+        }
+
+        function destroyEditor() {
+            if (easyMDE) {
+                easyMDE.toTextArea();
+                easyMDE = null;
+            }
+        }
+
+        function showEditor() {
+            document.getElementById('btn-edit').className = 'tab tab-active';
+            document.getElementById('btn-preview').className = 'tab tab-inactive';
+            var preview = document.querySelector('#description-area > .markdown-body');
+            if (preview) {
+                pinDescHeight();
+                preview.classList.add('hidden');
+            }
+            initEditor();
+        }
+
+        function showPreview() {
+            var ta = document.getElementById('task-description');
+            if (!ta || !ta.value.trim()) {
+                document.getElementById('btn-preview').className = 'tab tab-active';
+                document.getElementById('btn-edit').className = 'tab tab-inactive';
+                return;
+            }
+            pinDescHeight();
+            destroyEditor();
+            ta.classList.add('hidden');
+            document.getElementById('btn-edit').className = 'tab tab-inactive';
+            document.getElementById('btn-preview').className = 'tab tab-active';
+            htmx.ajax('POST', '/html/preview', {
+                values: { description: ta.value },
+                target: '#description-area',
+                swap: 'innerHTML'
+            });
+        }
+
+        function toggleTodoDescription(header) {
+            var body = header.parentElement.querySelector('.todo-desc');
+            var chevron = header.querySelector('.chevron-icon');
+            if (body) {
+                body.classList.toggle('open');
+                if (chevron) chevron.classList.toggle('open');
+            }
+        }
+
+        setTheme(getPreferredTheme());
+
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+            if (!localStorage.getItem('theme')) {
+                setTheme(e.matches ? 'dark' : 'light');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            initEditor();
+            pinDescHeight();
+        });
+        document.addEventListener('htmx:afterSwap', function () {
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            pinDescHeight();
+        });
+    </script>
+</body>
+</html>

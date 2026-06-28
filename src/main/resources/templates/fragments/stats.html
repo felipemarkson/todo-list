@@ -1,0 +1,32 @@
+<th:block th:fragment="statsPanel(stats, oob)">
+    <div id="stats-panel" class="stats-panel" role="status" aria-label="Task summary"
+         th:attr="hx-swap-oob=${oob} ? 'innerHTML' : null">
+        <span class="badge badge-total">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+            <span th:text="${stats.total}">0</span>
+            <span class="hidden sm:inline">total</span>
+        </span>
+        <span class="badge badge-done">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <span th:text="${stats.completed}">0</span>
+            <span class="hidden sm:inline">completed</span>
+        </span>
+        <span class="badge badge-pending">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+            </svg>
+            <span th:text="${stats.pending}">0</span>
+            <span class="hidden sm:inline">pending</span>
+        </span>
+    </div>
+</th:block>

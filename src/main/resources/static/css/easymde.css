@@ -1,0 +1,85 @@
+/* ===== EasyMDE / CodeMirror Overrides ===== */
+/* This file replaces EasyMDE's default styles with the site's theme.
+   Load AFTER easymde.min.css to ensure overrides take effect. */
+
+/* Editor container — match .input styling */
+.EasyMDEContainer .CodeMirror {
+  padding: 0;
+  font-family: inherit;
+  border: 1px solid var(--border-input);
+  border-radius: 0.5rem;
+  background: var(--surface-input);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  line-height: 1.625;
+  min-height: 100px;
+  height: auto;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.EasyMDEContainer .CodeMirror-focused {
+  border-color: var(--accent-border) !important;
+  box-shadow: 0 0 0 2px var(--accent-ring);
+}
+
+/* Input padding */
+.EasyMDEContainer .CodeMirror-lines {
+  padding: 0.625rem 1rem;
+}
+
+/* Placeholder color — visible in dark mode */
+.EasyMDEContainer .CodeMirror-placeholder {
+  color: var(--text-placeholder) !important;
+}
+
+/* Cursor */
+.CodeMirror-cursor {
+  border-color: var(--text-primary) !important;
+  border-width: 2px !important;
+}
+
+/* Selection */
+.CodeMirror-selected {
+  background: var(--accent-ring) !important;
+}
+.CodeMirror-focused .CodeMirror-selected {
+  background: rgb(59 130 246 / 0.2) !important;
+}
+.dark .CodeMirror-focused .CodeMirror-selected {
+  background: rgb(96 165 250 / 0.2) !important;
+}
+
+/* No active line highlight */
+.CodeMirror-activeline-background {
+  background: transparent !important;
+}
+
+/* Headings — match preview sizes */
+.cm-s-easymde .cm-header-1 { font-size: 1.25rem; }
+.cm-s-easymde .cm-header-2 { font-size: 1.125rem; }
+.cm-s-easymde .cm-header-3 { font-size: 1rem; }
+.cm-s-easymde .cm-header-4,
+.cm-s-easymde .cm-header-5,
+.cm-s-easymde .cm-header-6 { font-size: 0.875rem; }
+
+/* ===== Syntax Highlighting — Light ===== */
+.cm-s-easymde .cm-header { color: #7c3aed; font-weight: 600; }
+.cm-s-easymde .cm-strong { color: #2563eb; font-weight: 600; }
+.cm-s-easymde .cm-em { color: #059669; font-style: italic; }
+.cm-s-easymde .cm-comment { color: #dc2626; }
+.cm-s-easymde .cm-url { color: #2563eb; text-decoration: underline; }
+.cm-s-easymde .cm-link { color: #2563eb; }
+.cm-s-easymde .cm-strikethrough { text-decoration: line-through; }
+.cm-s-easymde .cm-quote { color: #6b7280; font-style: italic; }
+.cm-s-easymde .cm-hr { color: #9ca3af; }
+.cm-s-easymde .cm-list { color: #9ca3af; }
+.cm-s-easymde .cm-image-marker { color: #9ca3af; }
+.cm-s-easymde .cm-image-alt-text { color: #2563eb; }
+
+/* ===== Syntax Highlighting — Dark ===== */
+.dark .cm-s-easymde .cm-header { color: #a78bfa; }
+.dark .cm-s-easymde .cm-strong { color: #60a5fa; }
+.dark .cm-s-easymde .cm-em { color: #34d399; }
+.dark .cm-s-easymde .cm-comment { color: #f87171; }
+.dark .cm-s-easymde .cm-url { color: #60a5fa; }
+.dark .cm-s-easymde .cm-link { color: #60a5fa; }
+.dark .cm-s-easymde .cm-quote { color: #9ca3af; }
